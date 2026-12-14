@@ -8,7 +8,7 @@ HTTP-level end-to-end tests for swapr, run against the deployed QA services. Jav
 |---|---|
 | `shared` | Configuration, the list of known services, warm-up, Supabase test users, cleanup and request helpers. Main code only. |
 | `user-service-tests` | End-to-end tests for user-service. |
-| `listing-service-tests` | End-to-end tests for listing-service. Empty for now. |
+| `listing-service-tests` | End-to-end tests for listing-service. |
 | `trade-service-tests` | End-to-end tests for trade-service. Empty for now. |
 | `chat-service-tests` | End-to-end tests for chat-service. Empty for now. |
 | `feed-service-tests` | End-to-end tests for feed-service. Empty for now. |
@@ -29,6 +29,7 @@ Every setting is read from an environment variable first, then from a `.env` fil
 | `SUPABASE_URL` | yes | QA Supabase project URL. |
 | `SUPABASE_PUBLISHABLE_KEY` | yes | Supabase publishable key, used for password sign-in. |
 | `SUPABASE_SECRET_KEY` | yes | Supabase secret key, used for the admin API. Secret. |
+| `INTERNAL_TOKEN` | no | QA internal token, sent as `X-Internal-Token` for internal user data deletions. Secret. Without it those deletions are skipped with a warning. |
 | `WARMUP_TIMEOUT_SECONDS` | no | How long warm-up waits for every service to report healthy. Default 180. |
 | `RUN_ID` | no | Tags test user emails. CI sets it to `<run id>-<run attempt>`; locally it is `local`. |
 
@@ -51,7 +52,7 @@ The console shows every test by name with its result. Reports are written to `<m
 - **Warm-up:** before the first test class in each module, the suite polls every known service's `/actuator/health` in parallel until each returns 200 with status `UP`. If any service doesn't within `WARMUP_TIMEOUT_SECONDS`, every test in that module fails with a message naming each failing service and its last status or error.
 - **Test users:** `TestUsers.create()` creates a confirmed Supabase user with email `e2e+<runId>-<random>@example.com`, signs it in and returns its ID, email and access token. `Requests.spec(Service.USER_SERVICE, user)` returns a RestAssured request specification acting as that user; `Requests.spec(Service.USER_SERVICE)` returns an anonymous one.
 - **Cleanup:** when every test in a module has finished, whatever the results, each user the module created is cleaned up in two steps:
-  1. **User data:** for every `Service` with a user data deletion path, the suite calls `DELETE` on that path as the user, removing what the user owns in that service.
+  1. **User data:** for every `Service` with a user data deletion, the suite calls `DELETE` on its path, removing what the user owns in that service. A public deletion is called as the user; an internal one is called with `X-Internal-Token` and the user's ID in the path, without the user's token.
   2. **Supabase user:** the user is then deleted from Supabase, even if a data deletion failed.
 
   A data deletion that doesn't return 204 or can't be attempted because the user never signed in, or a failed user deletion, is logged as a warning with the service, the user's ID and email, and doesn't change the run's result. A summary line counts the data deletions and the user deletions.
