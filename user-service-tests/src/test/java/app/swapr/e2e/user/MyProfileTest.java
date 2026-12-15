@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 class MyProfileTest {
 
-  private static final Set<String> OWN_PROFILE_FIELDS = Set.of("id", "displayName", "radiusKm", "city");
+  private static final Set<String> OWN_PROFILE_FIELDS = Set.of("id", "displayName", "radiusKm", "city", "onboarded");
   private static final Set<String> CITY_FIELDS = Set.of("id", "name", "region", "countryCode");
 
   @Test
@@ -102,6 +102,7 @@ class MyProfileTest {
     assertEquals(user.id().toString(), root.get("id"));
     assertEquals("Ben", root.get("displayName"));
     assertEquals(Profiles.RADIUS_KM, root.get("radiusKm"));
+    assertEquals(false, root.get("onboarded"));
     Map<String, Object> city = profile.getMap("city");
     assertEquals(CITY_FIELDS, city.keySet());
     assertEquals(zurich, city);
