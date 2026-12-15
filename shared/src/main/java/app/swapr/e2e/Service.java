@@ -8,7 +8,8 @@ public enum Service {
   USER_SERVICE("user-service", "USER_SERVICE_URL", UserDataDeletion.asUser("/v1/users/me")),
   LISTING_SERVICE("listing-service", "LISTING_SERVICE_URL",
       UserDataDeletion.internal("/internal/v1/users/{userId}/listings")),
-  TRADE_SERVICE("trade-service", "TRADE_SERVICE_URL", null),
+  TRADE_SERVICE("trade-service", "TRADE_SERVICE_URL",
+      UserDataDeletion.internal("/internal/v1/users/{userId}/offers")),
   CHAT_SERVICE("chat-service", "CHAT_SERVICE_URL", null),
   FEED_SERVICE("feed-service", "FEED_SERVICE_URL", null);
 
