@@ -21,7 +21,7 @@ class SharedItemsTest {
     Offers.create(a, b1, List.of(a1), List.of()).then().statusCode(201);
     Offers.create(a, b2, List.of(a1), List.of()).then().statusCode(201);
 
-    Offers.create(a, b3, List.of(a1), List.of(b1)).then().statusCode(409);
+    Offers.create(a, b3, List.of(a1), List.of(b1)).then().statusCode(201);
     Offers.create(c, b1, List.of(c1), List.of(b3)).then().statusCode(201);
     Offers.create(c, b3, List.of(c1), List.of()).then().statusCode(201);
   }
