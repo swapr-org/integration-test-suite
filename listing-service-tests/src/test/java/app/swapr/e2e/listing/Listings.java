@@ -18,6 +18,7 @@ final class Listings {
   static final String NON_LEAF_CATEGORY_ID = "d87a58c5-9986-5e7d-9b72-5e597c9c0b0c";
   static final String ME_PATH = "/v1/listings/me";
   static final String LISTING_PATH = "/v1/listings/{id}";
+  static final String BROWSE_PATH = "/v1/listings";
 
   private Listings() {
   }
@@ -45,6 +46,30 @@ final class Listings {
     body.put("valueBand", "FROM_25_TO_75");
     body.put("location", zurich());
     return body;
+  }
+
+  static Map<String, Object> body(String title, double latitude, double longitude, String categoryId) {
+    Map<String, Object> body = body(title);
+    body.put("categoryId", categoryId);
+    body.put("location", location("Open Ocean", "Pacific", latitude, longitude));
+    return body;
+  }
+
+  static String createIdAt(TestUser user, String title, double latitude, double longitude, String categoryId) {
+    return create(user, body(title, latitude, longitude, categoryId))
+        .then()
+        .statusCode(201)
+        .extract()
+        .path("id");
+  }
+
+  static ValidatableResponse browse(TestUser user, Map<String, Object> queryParams) {
+    return given()
+        .spec(Requests.spec(Service.LISTING_SERVICE, user))
+        .queryParams(queryParams)
+        .when()
+        .get(BROWSE_PATH)
+        .then();
   }
 
   static Response create(TestUser user, Map<String, Object> body) {
