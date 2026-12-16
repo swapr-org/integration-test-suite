@@ -10,7 +10,8 @@ public enum Service {
       UserDataDeletion.internal("/internal/v1/users/{userId}/listings")),
   TRADE_SERVICE("trade-service", "TRADE_SERVICE_URL",
       UserDataDeletion.internal("/internal/v1/users/{userId}/offers")),
-  CHAT_SERVICE("chat-service", "CHAT_SERVICE_URL", null),
+  CHAT_SERVICE("chat-service", "CHAT_SERVICE_URL",
+      UserDataDeletion.internal("/internal/v1/users/{userId}/conversations")),
   FEED_SERVICE("feed-service", "FEED_SERVICE_URL", null);
 
   private final String displayName;
