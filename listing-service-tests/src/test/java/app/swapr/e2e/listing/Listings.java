@@ -96,6 +96,15 @@ final class Listings {
         .then();
   }
 
+  static ValidatableResponse get(TestUser user, String id, Map<String, Object> queryParams) {
+    return given()
+        .spec(Requests.spec(Service.LISTING_SERVICE, user))
+        .queryParams(queryParams)
+        .when()
+        .get(LISTING_PATH, id)
+        .then();
+  }
+
   static ValidatableResponse put(TestUser user, String id, Map<String, Object> body) {
     return given()
         .spec(Requests.spec(Service.LISTING_SERVICE, user))
