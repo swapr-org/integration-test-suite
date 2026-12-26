@@ -54,6 +54,10 @@ final class Conversations {
   static ValidatableResponse send(TestUser user, String id, String body) {
     Map<String, Object> request = new HashMap<>();
     request.put("body", body);
+    return send(user, id, request);
+  }
+
+  static ValidatableResponse send(TestUser user, String id, Map<String, Object> request) {
     return given()
         .spec(Requests.spec(Service.CHAT_SERVICE, user))
         .body(request)

@@ -1,6 +1,7 @@
 package app.swapr.e2e.user;
 
 import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import app.swapr.e2e.Requests;
 import app.swapr.e2e.Service;
@@ -14,6 +15,9 @@ final class Profiles {
   static final String ZURICH_NAME = "Zürich";
   static final String ZURICH_COUNTRY = "CH";
   static final int RADIUS_KM = 40;
+  static final double ZURICH_LATITUDE = 47.36667;
+  static final double ZURICH_LONGITUDE = 8.55;
+  static final double COORDINATE_TOLERANCE = 0.0001;
 
   private Profiles() {
   }
@@ -34,6 +38,11 @@ final class Profiles {
         .findFirst()
         .orElseThrow(() -> new AssertionError("City search '" + ZURICH_QUERY + "' did not return "
             + ZURICH_NAME + " (" + ZURICH_COUNTRY + "): " + cities));
+  }
+
+  static void assertZurichPoint(Map<String, Object> city) {
+    assertEquals(ZURICH_LATITUDE, ((Number) city.get("latitude")).doubleValue(), COORDINATE_TOLERANCE);
+    assertEquals(ZURICH_LONGITUDE, ((Number) city.get("longitude")).doubleValue(), COORDINATE_TOLERANCE);
   }
 
   static Map<String, Object> setUp(TestUser user, String displayName) {
