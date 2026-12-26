@@ -22,9 +22,6 @@ import org.junit.jupiter.api.Test;
 
 class RankingProfilesTest {
 
-  private static final double ZURICH_LATITUDE = 47.36667;
-  private static final double ZURICH_LONGITUDE = 8.55;
-  private static final double COORDINATE_TOLERANCE = 0.0001;
   private static final int OTHER_RADIUS_KM = 15;
   private static final int DEFAULT_RADIUS_KM = 25;
   private static final double SELECTED_LEAF_WEIGHT = 1.0;
@@ -46,8 +43,10 @@ class RankingProfilesTest {
         .extract()
         .jsonPath();
 
-    assertEquals(ZURICH_LATITUDE, response.getDouble("users[0].location.latitude"), COORDINATE_TOLERANCE);
-    assertEquals(ZURICH_LONGITUDE, response.getDouble("users[0].location.longitude"), COORDINATE_TOLERANCE);
+    assertEquals(Profiles.ZURICH_LATITUDE, response.getDouble("users[0].location.latitude"),
+        Profiles.COORDINATE_TOLERANCE);
+    assertEquals(Profiles.ZURICH_LONGITUDE, response.getDouble("users[0].location.longitude"),
+        Profiles.COORDINATE_TOLERANCE);
     List<Double> expectedWeights = expectedIds.stream()
         .map(id -> id.equals(branch.leaf().toString()) ? SELECTED_LEAF_WEIGHT : SELECTED_PARENT_WEIGHT)
         .toList();
