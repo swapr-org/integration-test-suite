@@ -41,7 +41,8 @@ class CitySearchTest {
     assertEquals("London", cities.getFirst().get("name"));
     assertEquals("GB", cities.getFirst().get("countryCode"));
     for (Map<String, Object> city : cities) {
-      assertEquals(Set.of("id", "name", "region", "countryCode"), city.keySet(), "Fields of " + city);
+      assertEquals(Set.of("id", "name", "region", "countryCode", "latitude", "longitude"), city.keySet(),
+          "Fields of " + city);
     }
   }
 

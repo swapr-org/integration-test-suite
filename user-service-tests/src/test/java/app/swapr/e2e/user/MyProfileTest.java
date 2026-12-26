@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test;
 class MyProfileTest {
 
   private static final Set<String> OWN_PROFILE_FIELDS = Set.of("id", "displayName", "radiusKm", "city", "onboarded");
-  private static final Set<String> CITY_FIELDS = Set.of("id", "name", "region", "countryCode");
+  private static final Set<String> CITY_FIELDS =
+      Set.of("id", "name", "region", "countryCode", "latitude", "longitude");
 
   @Test
   void firstUseCreatesProfileWithDefaultRadius() {
@@ -47,6 +48,7 @@ class MyProfileTest {
   void userCanSetNameCityAndRadiusAndStoresOnlyTheCity() {
     TestUser user = TestUsers.create();
     Map<String, Object> zurich = Profiles.zurich(user);
+    Profiles.assertZurichPoint(zurich);
 
     JsonPath saved = given()
         .spec(Requests.spec(Service.USER_SERVICE, user))
