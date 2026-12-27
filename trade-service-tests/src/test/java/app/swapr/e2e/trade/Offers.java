@@ -54,11 +54,23 @@ final class Offers {
     return page(user, "/v1/offers/received", queryParams);
   }
 
+  static ValidatableResponse accept(TestUser user, String id) {
+    return action(user, "/v1/offers/{id}/accept", id);
+  }
+
+  static ValidatableResponse decline(TestUser user, String id) {
+    return action(user, "/v1/offers/{id}/decline", id);
+  }
+
   static ValidatableResponse withdraw(TestUser user, String id) {
+    return action(user, "/v1/offers/{id}/withdraw", id);
+  }
+
+  private static ValidatableResponse action(TestUser user, String path, String id) {
     return given()
         .spec(Requests.spec(Service.TRADE_SERVICE, user))
         .when()
-        .post("/v1/offers/{id}/withdraw", id)
+        .post(path, id)
         .then();
   }
 

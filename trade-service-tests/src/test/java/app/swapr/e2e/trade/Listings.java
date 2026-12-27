@@ -5,8 +5,11 @@ import static io.restassured.RestAssured.given;
 import app.swapr.e2e.Requests;
 import app.swapr.e2e.Service;
 import app.swapr.e2e.TestUser;
+import io.restassured.response.ValidatableResponse;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 final class Listings {
 
@@ -38,6 +41,24 @@ final class Listings {
         .statusCode(201)
         .extract()
         .path("id");
+  }
+
+  static ValidatableResponse get(TestUser user, String id) {
+    return given()
+        .spec(Requests.spec(Service.LISTING_SERVICE, user))
+        .when()
+        .get("/v1/listings/{id}", id)
+        .then();
+  }
+
+  static void trade(List<String> itemIds) {
+    given()
+        .spec(Requests.internalSpec(Service.LISTING_SERVICE))
+        .body(Map.of("tradeId", UUID.randomUUID(), "itemIds", itemIds))
+        .when()
+        .post("/internal/v1/items/trade")
+        .then()
+        .statusCode(204);
   }
 
   static void withdraw(TestUser user, String id) {
