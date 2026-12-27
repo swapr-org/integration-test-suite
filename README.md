@@ -11,7 +11,7 @@ HTTP-level end-to-end tests for swapr, run against the deployed QA services. Jav
 | `listing-service-tests` | End-to-end tests for listing-service. |
 | `trade-service-tests` | End-to-end tests for trade-service. Empty for now. |
 | `chat-service-tests` | End-to-end tests for chat-service. |
-| `feed-service-tests` | End-to-end tests for feed-service. Empty for now. |
+| `feed-service-tests` | End-to-end tests for feed-service. |
 
 A test lives in the module of the service whose endpoint triggers the behaviour. It may call other services' endpoints for setup and assertions.
 
