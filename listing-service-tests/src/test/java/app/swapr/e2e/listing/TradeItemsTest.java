@@ -23,14 +23,14 @@ class TradeItemsTest {
     Centre centre = Centre.random();
     String firstItem = centre.create(first, "First", 3, Listings.LEAF_CATEGORY_ID);
     String secondItem = centre.create(second, "Second", 5, Listings.LEAF_CATEGORY_ID);
-    Listings.browse(viewer, centre.params(50))
+    Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .body("items.id", hasItem(firstItem))
         .body("items.id", hasItem(secondItem));
 
     Trades.trade(UUID.randomUUID(), List.of(firstItem, secondItem)).then().statusCode(204);
 
-    Listings.browse(viewer, centre.params(50))
+    Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .body("items.id", not(hasItem(firstItem)))
         .body("items.id", not(hasItem(secondItem)));

@@ -45,7 +45,7 @@ class PublicListingTest {
     String id = centre.create(owner, "Ten", 10, Listings.LEAF_CATEGORY_ID);
     Map<String, Object> point = Map.of("latitude", centre.latitude(), "longitude", centre.longitude());
 
-    int browsed = Listings.browse(viewer, centre.params(50))
+    int browsed = Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .extract()
         .path("items.find { it.id == '" + id + "' }.distanceKm");

@@ -8,6 +8,7 @@ import java.util.concurrent.ThreadLocalRandom;
 record Centre(double latitude, double longitude) {
 
   private static final double KM_PER_DEGREE = 111.2;
+  private static final int MAX_BROWSE_LIMIT = 50;
 
   static Centre random() {
     ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -27,6 +28,12 @@ record Centre(double latitude, double longitude) {
     params.put("latitude", latitude);
     params.put("longitude", longitude);
     params.put("radiusKm", radiusKm);
+    return params;
+  }
+
+  Map<String, Object> browseParams(int radiusKm) {
+    Map<String, Object> params = params(radiusKm);
+    params.put("limit", MAX_BROWSE_LIMIT);
     return params;
   }
 }

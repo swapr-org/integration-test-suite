@@ -89,7 +89,7 @@ class ListingPhotosTest {
 
     String covered = "items.find { it.id == '" + withPhotos + "' }";
     String uncovered = "items.find { it.id == '" + without + "' }";
-    String coverUrl = Listings.browse(viewer, centre.params(50))
+    String coverUrl = Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .body(covered + ".coverPhoto.id", equalTo(pngId))
         .body(uncovered, hasKey("coverPhoto"))

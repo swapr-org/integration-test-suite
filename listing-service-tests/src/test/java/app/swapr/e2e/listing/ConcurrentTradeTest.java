@@ -58,8 +58,13 @@ class ConcurrentTradeTest {
       start.countDown();
     }
 
-    assertEquals(204, responses.get(0).get().statusCode());
-    assertEquals(204, responses.get(1).get().statusCode());
+    assertTraded(responses.get(0).get());
+    assertTraded(responses.get(1).get());
+  }
+
+  private static void assertTraded(Response response) {
+    assertEquals(204, response.statusCode(),
+        () -> "Status " + response.statusCode() + " with body: " + response.asString());
   }
 
   private static Response trade(CountDownLatch start, UUID tradeId, List<String> itemIds) throws InterruptedException {
