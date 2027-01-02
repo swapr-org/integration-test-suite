@@ -10,6 +10,7 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import app.swapr.e2e.Requests;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class BrowseListingsTest {
@@ -39,7 +41,7 @@ class BrowseListingsTest {
     String ten = centre.create(seller, "Ten", 10, BOULDERING);
     String eighty = centre.create(seller, "Eighty", 80, BOULDERING);
 
-    List<Map<String, Object>> items = Listings.browse(viewer, centre.params(50))
+    List<Map<String, Object>> items = Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .extract()
         .jsonPath()
@@ -63,7 +65,7 @@ class BrowseListingsTest {
     Centre centre = Centre.random();
     String id = centre.create(seller, "Chalk bag", 3, BOULDERING);
 
-    Listings.browse(viewer, centre.params(50))
+    Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .body("items.find { it.id == '" + id + "' }.city.name", equalTo("Open Ocean"))
         .body("items.find { it.id == '" + id + "' }.city.region", equalTo("Pacific"))
@@ -86,18 +88,18 @@ class BrowseListingsTest {
     String kept = centre.create(seller, "Kept", 3, BOULDERING);
     String withdrawn = centre.create(seller, "Withdrawn", 5, BOULDERING);
 
-    Listings.browse(seller, centre.params(50))
+    Listings.browse(seller, centre.browseParams(50))
         .statusCode(200)
         .body("items.id", not(hasItem(kept)))
         .body("items.id", not(hasItem(withdrawn)));
 
-    Listings.browse(viewer, centre.params(50))
+    Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .body("items.id", hasItem(withdrawn));
 
     Listings.withdraw(seller, withdrawn).statusCode(204);
 
-    Listings.browse(viewer, centre.params(50))
+    Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .body("items.id", hasItem(kept))
         .body("items.id", not(hasItem(withdrawn)));
@@ -112,7 +114,7 @@ class BrowseListingsTest {
     String bouldering = centre.create(seller, "Bouldering", 3, BOULDERING);
     String other = centre.create(seller, "Other leaf", 4, taxonomy.leafOutsideClimbing());
 
-    Map<String, Object> params = centre.params(50);
+    Map<String, Object> params = centre.browseParams(50);
     params.put("categoryId", CLIMBING);
     List<String> underClimbing = ids(browseItems(viewer, params));
     assertTrue(underClimbing.contains(bouldering), "Bouldering missing under Climbing");
@@ -163,19 +165,24 @@ class BrowseListingsTest {
         pageParams.put("cursor", cursor);
       }
       JsonPath page = Listings.browse(viewer, pageParams).statusCode(200).extract().jsonPath();
-      all.addAll(page.getList("items"));
+      List<Map<String, Object>> items = page.getList("items");
+      all.addAll(items);
       cursor = page.getString("nextCursor");
       pages++;
-    } while (cursor != null && pages < 10);
+      assertTrue(items.size() <= 2, "Page " + pages + " holds " + items.size() + " items" + foreign(all, created));
+    } while (cursor != null && pages < 100);
 
-    assertEquals(3, pages);
-    assertEquals(5, all.size());
-    assertEquals(created.size(), ids(all).stream().distinct().count());
-    assertTrue(ids(all).containsAll(created));
+    assertNull(cursor, "Cursor still left after the cap of 100 pages" + foreign(all, created));
+    List<Map<String, Object>> own = all.stream()
+        .filter(item -> created.contains(item.get("id")))
+        .toList();
+    assertEquals(created.stream().sorted().toList(), ids(own).stream().sorted().toList(),
+        "Created listings not returned exactly once" + foreign(all, created));
     int previous = 0;
-    for (Map<String, Object> item : all) {
+    for (Map<String, Object> item : own) {
       int distance = (Integer) item.get("distanceKm");
-      assertTrue(distance >= previous, "Distances decrease: " + previous + " then " + distance);
+      assertTrue(distance >= previous,
+          "Distances decrease: " + previous + " then " + distance + foreign(all, created));
       previous = distance;
     }
   }
@@ -218,6 +225,14 @@ class BrowseListingsTest {
         .get(Listings.BROWSE_PATH)
         .then()
         .statusCode(401);
+  }
+
+  private static String foreign(List<Map<String, Object>> items, List<String> createdIds) {
+    return items.stream()
+        .filter(item -> !createdIds.contains(item.get("id")))
+        .map(item -> "\n  id=" + item.get("id") + " ownerId=" + item.get("ownerId") + " title=" + item.get("title")
+            + " distanceKm=" + item.get("distanceKm") + " createdAt=" + item.get("createdAt"))
+        .collect(Collectors.joining("", "\nFound but not created:", ""));
   }
 
   private static void assertFlagged(TestUser viewer, Map<String, Object> params, String field) {

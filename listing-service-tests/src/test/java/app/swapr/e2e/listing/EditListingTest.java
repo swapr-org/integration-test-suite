@@ -74,7 +74,7 @@ class EditListingTest {
   }
 
   private static int browsedDistanceKm(TestUser viewer, Centre centre, String id) {
-    return Listings.browse(viewer, centre.params(50))
+    return Listings.browse(viewer, centre.browseParams(50))
         .statusCode(200)
         .extract()
         .path("items.find { it.id == '" + id + "' }.distanceKm");
