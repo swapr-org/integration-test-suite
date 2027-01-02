@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -15,6 +16,7 @@ final class SupabaseAuth {
 
   private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
   private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
+  private static final int NOT_FOUND = 404;
   private static final JsonMapper JSON = JsonMapper.builder().build();
   private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 
@@ -51,9 +53,10 @@ final class SupabaseAuth {
     return token.asString();
   }
 
-  static void deleteUser(UUID id) {
-    HttpRequest request = adminRequest("/auth/v1/admin/users/" + id).DELETE().build();
-    send(request, "delete test user " + id);
+  /** Deletes the user and returns why that failed, if it did. A user that is already gone counts as deleted. */
+  static Optional<String> deleteUser(UUID id) {
+    return Deletions.run(() -> adminRequest("/auth/v1/admin/users/" + id).DELETE().build(),
+        status -> status / 100 == 2 || status == NOT_FOUND);
   }
 
   private static HttpRequest.Builder adminRequest(String path) {
