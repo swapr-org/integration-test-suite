@@ -19,6 +19,7 @@ final class Listings {
   static final String ME_PATH = "/v1/listings/me";
   static final String LISTING_PATH = "/v1/listings/{id}";
   static final String BROWSE_PATH = "/v1/listings";
+  static final String USER_LISTINGS_PATH = "/v1/users/{userId}/listings";
 
   private Listings() {
   }
@@ -128,6 +129,15 @@ final class Listings {
         .queryParams(queryParams)
         .when()
         .get(ME_PATH)
+        .then();
+  }
+
+  static ValidatableResponse ofUser(TestUser viewer, Object userId, Map<String, Object> queryParams) {
+    return given()
+        .spec(Requests.spec(Service.LISTING_SERVICE, viewer))
+        .queryParams(queryParams)
+        .when()
+        .get(USER_LISTINGS_PATH, userId)
         .then();
   }
 
